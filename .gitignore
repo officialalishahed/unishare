@@ -1,0 +1,6 @@
+.env
+vendor/
+public/uploads/*
+!public/uploads/.gitkeep
+Thumbs.db
+.DS_Store
