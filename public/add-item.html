@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniShare - Add Item</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header id="site-header"></header>
+<main><section><div class="container">
+  <h1 class="section-title">Post an <span>Item</span></h1>
+  <form class="form-box" id="addForm">
+    <label>Title</label><input type="text" id="title" required>
+    <label>Category</label>
+    <select id="category"><option>Books</option><option>Electronics</option><option>Lab Gear</option><option>Notes</option><option>Project Kits</option><option>Stationery</option></select>
+    <label>Type</label>
+    <select id="type"><option>Donate</option><option>Rent</option><option>Sell</option></select>
+    <label>Condition</label>
+    <select id="condition_state"><option>New</option><option>Like New</option><option>Used</option></select>
+    <div id="sellBox" style="display:none"><label>Price (৳)</label><input type="number" id="price" min="1" step="0.01"></div>
+    <div id="rentBox" style="display:none">
+      <label>Rental Rate (৳)</label><input type="number" id="rental_rate" min="1" step="0.01">
+      <label>Unit</label><select id="rental_unit"><option value="day">day</option><option value="week">week</option><option value="semester">semester</option></select>
+      <label>Deposit (৳)</label><input type="number" id="deposit" min="0" step="0.01">
+    </div>
+    <label>Icon</label><select id="emoji"><option>📦</option><option>📚</option><option>💻</option><option>🧮</option><option>🧪</option><option>📝</option><option>🔌</option></select>
+    <label>Description</label><textarea id="description" required></textarea>
+    <label>Phone</label><input type="text" id="contact_phone">
+    <label>Teams / Email</label><input type="text" id="contact_teams">
+    <div class="btn-row"><button class="btn" type="submit">Publish Listing</button></div>
+    <p id="msg" class="msg"></p>
+  </form>
+</div></section></main>
+<footer id="site-footer"></footer>
+<script src="js/utils/helpers.js"></script><script src="js/models/ApiClient.js"></script><script src="js/views/LayoutView.js"></script><script src="js/controllers/AppController.js"></script>
+<script>
+(async () => {
+  await AppController.init();
+  if (!AppController.currentUser) { location.href = 'login.html'; return; }
+  const typeEl = document.getElementById('type');
+  const toggleBoxes = () => {
+    document.getElementById('sellBox').style.display = typeEl.value === 'Sell' ? 'block' : 'none';
+    document.getElementById('rentBox').style.display = typeEl.value === 'Rent' ? 'block' : 'none';
+  };
+  typeEl.addEventListener('change', toggleBoxes);
+  toggleBoxes();
+
+  document.getElementById('addForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      title: document.getElementById('title').value.trim(),
+      category: document.getElementById('category').value,
+      type: typeEl.value,
+      condition_state: document.getElementById('condition_state').value,
+      price: Number(document.getElementById('price').value || 0),
+      rental_rate: Number(document.getElementById('rental_rate').value || 0),
+      rental_unit: document.getElementById('rental_unit').value,
+      deposit: Number(document.getElementById('deposit').value || 0),
+      emoji: document.getElementById('emoji').value,
+      description: document.getElementById('description').value.trim(),
+      contact_phone: document.getElementById('contact_phone').value.trim(),
+      contact_teams: document.getElementById('contact_teams').value.trim()
+    };
+    try {
+      const res = await ApiClient.createItem(payload);
+      location.href = `item.html?id=${res.id}`;
+    } catch (err) {
+      LayoutView.msg('msg', err.error || Object.values(err.errors || {})[0] || 'Could not save listing.');
+    }
+  });
+})();
+</script></body></html>
