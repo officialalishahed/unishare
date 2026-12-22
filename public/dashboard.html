@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniShare - Dashboard</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header id="site-header"></header>
+<main><section><div class="container"><h1 class="section-title">My <span>Dashboard</span></h1><div id="box"></div></div></section></main>
+<footer id="site-footer"></footer>
+<script src="js/utils/helpers.js"></script><script src="js/models/ApiClient.js"></script><script src="js/views/LayoutView.js"></script><script src="js/controllers/AppController.js"></script>
+<script>
+(async () => {
+  await AppController.init();
+  const box = document.getElementById('box');
+  const u = AppController.currentUser;
+  if (!u) { box.innerHTML = '<p class="msg error">Please <a href="login.html">login</a> first.</p>'; return; }
+
+  const load = async () => {
+    const { data: items } = await ApiClient.list('mine=1');
+    const stats = {
+      total: items.length,
+      donate: items.filter(i => i.type === 'Donate').length,
+      rent: items.filter(i => i.type === 'Rent').length,
+      sell: items.filter(i => i.type === 'Sell').length
+    };
+    box.innerHTML = `
+      <div class="profile"><h3>${Helpers.esc(u.full_name)}</h3><p class="muted">${Helpers.esc(u.department)} • ${Helpers.esc(u.university)} • ${Helpers.esc(u.email)}</p></div>
+      <div class="stats">
+        <div class="stat"><b>${stats.total}</b>Total</div>
+        <div class="stat"><b>${stats.donate}</b>Donate</div>
+        <div class="stat"><b>${stats.rent}</b>Rent</div>
+        <div class="stat"><b>${stats.sell}</b>Sell</div>
+      </div>
+      ${items.length ? items.map(it => `
+        <div class="listing-row">
+          <div><h3>${Helpers.esc(it.title)}</h3><p class="muted small">${Helpers.badge(it.type)} ${Helpers.price(it)} • ${Helpers.esc(it.availability)}</p></div>
+          <div class="row-actions">
+            <select data-avail="${it.id}">
+              ${['Available','Unavailable','Sold'].map(s => `<option${s===it.availability?' selected':''}>${s}</option>`).join('')}
+            </select>
+            <button class="btn btn-small btn-dark" data-del="${it.id}">Delete</button>
+          </div>
+        </div>`).join('') : '<p class="muted">No listings yet. <a href="add-item.html">Add item</a>.</p>'}`;
+
+    box.querySelectorAll('[data-avail]').forEach(sel => sel.addEventListener('change', async () => {
+      await ApiClient.patchItem(sel.dataset.avail, { availability: sel.value });
+      load();
+    }));
+    box.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
+      if (!confirm('Delete listing?')) return;
+      await ApiClient.deleteItem(btn.dataset.del);
+      load();
+    }));
+  };
+  load();
+})();
+</script></body></html>
