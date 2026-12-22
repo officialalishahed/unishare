@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniShare - Home</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header id="site-header"></header>
+<main>
+<section class="hero"><div class="container">
+  <h1>Your Campus. Your Community. Your <span class="accent">Marketplace.</span></h1>
+  <p>Donate, rent and sell unused academic items with your classmates.</p>
+  <div class="search-bar"><input id="q" placeholder="Search books, calculators, kits..."><button class="btn" id="searchBtn">Search</button></div>
+  <a class="btn" href="explore.html">Explore Items</a> <a class="btn btn-outline" href="add-item.html">Post an Item</a>
+</div></section>
+<section><div class="container"><h2 class="section-title">Recently Added <span>Items</span></h2><div class="grid" id="recent"></div></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/utils/helpers.js"></script><script src="js/models/ApiClient.js"></script><script src="js/views/LayoutView.js"></script><script src="js/controllers/AppController.js"></script>
+<script>
+(async () => {
+  await AppController.init();
+  document.getElementById('searchBtn').addEventListener('click', () => {
+    const q = encodeURIComponent(document.getElementById('q').value.trim());
+    location.href = `explore.html${q ? `?search=${q}` : ''}`;
+  });
+  const res = await ApiClient.list('sort=newest');
+  document.getElementById('recent').innerHTML = res.data.slice(0, 4).map(LayoutView.card).join('') || '<p class="muted">No items yet.</p>';
+})();
+</script></body></html>
