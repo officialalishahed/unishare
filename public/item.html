@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniShare - Item Details</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header id="site-header"></header>
+<main><section><div class="container" id="details"></div></section></main>
+<footer id="site-footer"></footer>
+<script src="js/utils/helpers.js"></script><script src="js/models/ApiClient.js"></script><script src="js/views/LayoutView.js"></script><script src="js/controllers/AppController.js"></script>
+<script>
+(async () => {
+  await AppController.init();
+  const id = Helpers.q('id');
+  const box = document.getElementById('details');
+  try {
+    const { data: it } = await ApiClient.getItem(id);
+    box.innerHTML = `
+      <div class="details">
+        <div class="big-img"><span class="emoji-img">${Helpers.esc(it.emoji || '📦')}</span></div>
+        <div>
+          ${Helpers.badge(it.type)} <span class="status available">${Helpers.esc(it.availability)}</span>
+          <h1 style="margin:8px 0">${Helpers.esc(it.title)}</h1>
+          <p class="price" style="font-size:1.3rem">${Helpers.price(it)}</p>
+          <p class="muted">${Helpers.esc(it.description)}</p>
+          <table class="info">
+            <tr><td>Category</td><td>${Helpers.esc(it.category)}</td></tr>
+            <tr><td>Condition</td><td>${Helpers.esc(it.condition_state)}</td></tr>
+            <tr><td>Posted</td><td>${Helpers.esc(it.date_posted)}</td></tr>
+            <tr><td>Owner</td><td>${Helpers.esc(it.owner_name)} (${Helpers.esc(it.university)})</td></tr>
+          </table>
+          <div class="contact-box">
+            <h3>Contact Lister</h3>
+            <div class="contact-row"><span>Phone: ${Helpers.esc(it.contact_phone || 'Not provided')}</span><span>Teams/Email: ${Helpers.esc(it.contact_teams || it.owner_email)}</span></div>
+          </div>
+        </div>
+      </div>`;
+  } catch {
+    box.innerHTML = '<p class="msg error">Listing not found.</p>';
+  }
+})();
+</script></body></html>
