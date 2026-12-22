@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniShare - Register</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header id="site-header"></header>
+<main><section><div class="container">
+  <h1 class="section-title" style="text-align:center">Student <span>Registration</span></h1>
+  <form class="form-box" id="regForm" style="max-width:420px">
+    <label>Full name</label><input type="text" id="full_name" required>
+    <label>University</label><input type="text" id="university" required>
+    <label>Department</label><input type="text" id="department" required>
+    <label>Email</label><input type="email" id="email" required>
+    <label>Password (min 6 chars)</label><input type="password" id="password" minlength="6" required>
+    <div class="btn-row"><button class="btn" type="submit">Register</button></div>
+    <p id="msg" class="msg"></p>
+  </form>
+</div></section></main>
+<footer id="site-footer"></footer>
+<script src="js/utils/helpers.js"></script><script src="js/models/ApiClient.js"></script><script src="js/views/LayoutView.js"></script><script src="js/controllers/AppController.js"></script>
+<script>
+(async () => {
+  await AppController.init();
+  document.getElementById('regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      full_name: document.getElementById('full_name').value.trim(),
+      university: document.getElementById('university').value.trim(),
+      department: document.getElementById('department').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value
+    };
+    if (payload.password.length < 6) return LayoutView.msg('msg', 'Password must be at least 6 characters.');
+    try {
+      await ApiClient.register(payload);
+      location.href = 'dashboard.html';
+    } catch (err) {
+      LayoutView.msg('msg', err.error || Object.values(err.errors || {})[0] || 'Registration failed.');
+    }
+  });
+})();
+</script></body></html>
